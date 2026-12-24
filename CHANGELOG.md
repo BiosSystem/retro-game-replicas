@@ -1,14 +1,15 @@
-## [Unreleased] - 2026-11-04
-
-- Dependabot: major-version updates are no longer proposed; majors are upgraded by hand. (#65)
-- Dependabot: weekly version updates (cargo, docker, github-actions, npm); minor and patch grouped, new releases held 7 days. (#54)
-
 ## [Unreleased]
 
 ### Fixed
 - Deliver each key press to the scenes once when a frame runs slow. Phaser 4 replayed the queued key events with every new one until the end of the frame, so a single Space could start and then stop Tracker Studio playback and a note key could be entered several times. This was the intermittent `tracker-studio.spec.ts` failure on CI. (#52)
 
 ### Changed
+- Update Playwright to 1.66.0, the Tauri CLI to 2.13.1, the Tauri API to 2.13.0, Vite to 8.4.2 and terser to 5.51.4. (#75, #81, #85)
+- Update the desktop app's crates: tauri 2.12.7, tauri-build 2.7.6, tauri-plugin-log 2.10.2, log 0.4.35, cookie 0.18.3, serde 1.0.230 and serde_json 1.0.157. (#74, #76, #80, #83)
+- Build the web image on Node 24.23.0. (#71, #78, #82)
+- Add the Releases archive page under `docs/releases/`. (#77)
+- Dependabot: major-version updates are no longer proposed; majors are upgraded by hand. (#65)
+- Dependabot: weekly version updates (cargo, docker, github-actions, npm); minor and patch grouped, new releases held 7 days. (#54)
 - Keep Playwright traces for failing tests and upload them from CI. (#52)
 
 ### Security
