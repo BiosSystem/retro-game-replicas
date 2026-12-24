@@ -183,6 +183,14 @@ The tracked Compose template binds only to loopback, uses an unprivileged read-o
 - [Attribution and license register](docs/ATTRIBUTIONS.md)
 - [Security policy](SECURITY.md)
 
+## More from Bios System
+
+Current and earlier versions of Neon Arcade are on the [downloads page](https://bios-system.net/s/repo-neon-arcade-downloads).
+
+[Bios System](https://bios-system.net/s/repo-neon-arcade-site) also makes Hallpazz (production access that ends by itself),
+Mergepazz (pull request reviews on your own servers, coming soon), Workspace Manager
+(desks, rooms and parking on one floor plan) and Sniplink (short links and QR codes).
+
 ## License and attribution
 
 Release source under the [MIT License](LICENSE). Use the original implementations and generated assets in this repository. Review the attribution register before adding third-party software or content. Do not add third-party game ROMs, copied sprites, copied music, or executable community JavaScript.
