@@ -185,9 +185,9 @@ The tracked Compose template binds only to loopback, uses an unprivileged read-o
 
 ## More from Bios System
 
-Current and earlier versions of Neon Arcade are on the [downloads page](https://bios-system.net/s/repo-neon-arcade-downloads).
+Current and earlier versions of Neon Arcade are on the [downloads page](https://snipli.fyi/repo-neon-arcade-downloads).
 
-[Bios System](https://bios-system.net/s/repo-neon-arcade-site) also makes Hallpazz (production access that ends by itself),
+[Bios System](https://snipli.fyi/repo-neon-arcade-site) also makes Hallpazz (production access that ends by itself),
 Mergepazz (pull request reviews on your own servers, coming soon), Workspace Manager
 (desks, rooms and parking on one floor plan) and Sniplink (short links and QR codes).
 
