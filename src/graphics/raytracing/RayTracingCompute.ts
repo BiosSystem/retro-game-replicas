@@ -15,7 +15,7 @@ fn box_hit(origin: vec3f, inverse: vec3f, minimum: vec3f, maximum: vec3f, limit:
 @compute @workgroup_size(8, 8)
 fn main(@builtin(global_invocation_id) id: vec3u) {
   if (id.x >= params.width || id.y >= params.height) { return; }
-  let uv = (vec2f(id.xy) + vec2f(0.5)) / vec2f(params.width, params.height);
+  let uv = (vec2f(id.xy) + vec2f(0.5)) / vec2f(f32(params.width), f32(params.height));
   let origin = params.camera.xyz; let direction = normalize(vec3f((uv - 0.5) * 2.0, 1.0)); let inverse = 1.0 / max(abs(direction), vec3f(0.00001)) * sign(direction);
   var stack: array<i32, 64>; var top = 1u; stack[0] = 0; var visits = 0u;
   loop { if (top == 0u || visits >= 64u) { break; } top -= 1u; let nodeIndex = stack[top]; visits += 1u; if (nodeIndex < 0 || u32(nodeIndex) >= params.nodeCount) { continue; } let node = nodes[nodeIndex]; if (!box_hit(origin, inverse, node.minimum, node.maximum, 1000.0)) { continue; } if (node.count == 0u && top + 2u <= 64u) { stack[top] = node.left; stack[top + 1u] = node.right; top += 2u; } }

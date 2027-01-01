@@ -76,10 +76,10 @@ export default class NameEntryScene extends Phaser.Scene {
         this.updateDisplays();
 
         this.time.delayedCall(200, () => {
-            this.input.keyboard?.on('keydown-ArrowUp', () => this.changeChar(1));
-            this.input.keyboard?.on('keydown-ArrowDown', () => this.changeChar(-1));
-            this.input.keyboard?.on('keydown-ArrowLeft', () => this.moveIndex(-1));
-            this.input.keyboard?.on('keydown-ArrowRight', () => this.moveIndex(1));
+            this.input.keyboard?.on('keydown-UP', () => this.changeChar(1));
+            this.input.keyboard?.on('keydown-DOWN', () => this.changeChar(-1));
+            this.input.keyboard?.on('keydown-LEFT', () => this.moveIndex(-1));
+            this.input.keyboard?.on('keydown-RIGHT', () => this.moveIndex(1));
             this.input.keyboard?.on('keydown-SPACE', () => this.confirmChar());
             this.input.keyboard?.on('keydown-ENTER', () => this.confirmChar());
         });

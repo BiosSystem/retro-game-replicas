@@ -24,8 +24,8 @@ export default class ControllerConfigScene extends Phaser.Scene {
     this.status = this.add.text(320, 72, 'CONNECT A CONTROLLER TO CALIBRATE', { fontFamily: 'Courier', fontSize: '14px', color: '#b9dfff' }).setOrigin(0.5);
     this.diagram = this.add.graphics().setDepth(2);
     OPTIONS.forEach((option, index) => this.menuItems.push(this.add.text(68, 116 + index * 29, option, { fontFamily: 'Courier', fontSize: '17px', color: '#ffffff' })));
-    this.input.keyboard?.on('keydown-ArrowUp', () => this.move(-1));
-    this.input.keyboard?.on('keydown-ArrowDown', () => this.move(1));
+    this.input.keyboard?.on('keydown-UP', () => this.move(-1));
+    this.input.keyboard?.on('keydown-DOWN', () => this.move(1));
     this.input.keyboard?.on('keydown-ENTER', () => this.select());
     this.input.keyboard?.on('keydown-SPACE', () => this.select());
     this.input.keyboard?.on('keydown-ESC', () => this.close());

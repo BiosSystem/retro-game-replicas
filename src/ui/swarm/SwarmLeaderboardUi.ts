@@ -3,6 +3,7 @@ import type { ScoreClaim } from '../../net/swarm/ScoreGossip';
 import { leaderboardGames, rankScores, type LeaderboardSource } from './LeaderboardModel';
 import { avatarSvgDataUri, RetroProfileStore } from '../profile/RetroProfile';
 import { proofCatalog } from '../../core/leaderboard/ProofCatalog';
+import { isPanelShortcut } from '../shortcuts';
 
 export class SwarmLeaderboardUi {
   private readonly root: HTMLElement;
@@ -31,7 +32,7 @@ export class SwarmLeaderboardUi {
       </div>
       <div class="leaderboard-stats" aria-live="polite">
         <span><b data-local>0</b> LOCAL ENTRIES</span>
-        <span><b data-peer>0</b> VERIFIED PEER CLAIMS</span>
+        <span><b data-peer>0</b> SIGNED PEER CLAIMS</span>
         <span>CENTRAL API <b>NOT CONFIGURED</b></span>
       </div>
       <div class="leaderboard-table-wrap">
@@ -40,7 +41,7 @@ export class SwarmLeaderboardUi {
           <tbody data-list></tbody>
         </table>
       </div>
-      <p>Keep scores on this device. Accept connected scores only after Ed25519 signature verification. Press L to toggle.</p>`;
+      <p>Keep scores on this device. A connected score must carry a valid Ed25519 signature. The signature shows which key sent it, not that the score was played. Press L to toggle.</p>`;
     document.body.appendChild(this.root);
     this.bind();
     this.render();
@@ -70,7 +71,7 @@ export class SwarmLeaderboardUi {
     window.addEventListener('arcade-score-submit', () => this.render());
     window.addEventListener('arcade-proof-ready', () => this.render());
     window.addEventListener('keydown', event => {
-      if (event.code === 'KeyL' && !(event.target as HTMLElement | null)?.matches('input,textarea,select')) this.toggle();
+      if (isPanelShortcut(event, 'KeyL')) this.toggle();
       if (event.code === 'Escape' && !this.root.hidden) this.toggle(false);
     });
   }
@@ -91,14 +92,14 @@ export class SwarmLeaderboardUi {
       const row = document.createElement('tr');
       const avatarCell = document.createElement('td'); const avatar = document.createElement('img');
       avatar.src = avatarSvgDataUri(entry.player === profile.name ? profile.avatarSeed : entry.player); avatar.alt = `${entry.player} avatar`; avatar.className = 'leaderboard-avatar'; avatarCell.appendChild(avatar); row.appendChild(avatarCell);
-      const values = [String(index + 1).padStart(2, '0'), entry.player, displayGame(entry.game), entry.difficulty, entry.score.toLocaleString(), entry.source === 'PEER' ? 'PEER VERIFIED' : 'DEVICE'];
+      const values = [String(index + 1).padStart(2, '0'), entry.player, displayGame(entry.game), entry.difficulty, entry.score.toLocaleString(), entry.source === 'PEER' ? 'PEER SIGNED' : 'DEVICE'];
       for (const value of values) {
         const cell = document.createElement('td');
         cell.textContent = value;
         row.appendChild(cell);
       }
       row.dataset.source = entry.source;
-      const proof = proofs.find(value => value.game === entry.game && value.score === entry.score); const proofCell = document.createElement('td'); if (proof) { const button = document.createElement('button'); button.type = 'button'; button.textContent = '🔑 VERIFIED'; button.dataset.proof = 'verified'; button.addEventListener('click', () => void import('../../core/leaderboard/VerifiedScoreStore').then(({ VerifiedScoreStore }) => { const value = new VerifiedScoreStore().all().find(item => item.game === proof.game && item.score === proof.score); if (value) window.dispatchEvent(new CustomEvent('arcade-watch-proof', { detail: value })); })); proofCell.appendChild(button); } else proofCell.textContent = 'LOCAL'; row.appendChild(proofCell);
+      const proof = proofs.find(value => value.game === entry.game && value.score === entry.score); const proofCell = document.createElement('td'); if (proof) { const button = document.createElement('button'); button.type = 'button'; button.textContent = '🔑 SIGNED'; button.dataset.proof = 'signed'; button.addEventListener('click', () => void import('../../core/leaderboard/VerifiedScoreStore').then(({ VerifiedScoreStore }) => { const value = new VerifiedScoreStore().all().find(item => item.game === proof.game && item.score === proof.score); if (value) window.dispatchEvent(new CustomEvent('arcade-watch-proof', { detail: value })); })); proofCell.appendChild(button); } else proofCell.textContent = 'LOCAL'; row.appendChild(proofCell);
       return row;
     }));
     if (!rows.length) {

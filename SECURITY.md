@@ -33,7 +33,7 @@ Allow `blob:` scripts and workers only because generated AudioWorklet modules re
 
 Store score boards and preferences in versioned `localStorage` records. Sanitize player initials and write dynamic DOM values with `textContent`. Treat local scores as user-controlled local data, not authoritative records.
 
-Store bounded save-state memory and verified connected-peer claims in IndexedDB. Validate save-state version, slot, memory size, player transforms, seed, preview encoding, timestamp, and SHA-256 digest before restoration. Fall back to isolated volatile memory when IndexedDB fails.
+Store bounded save-state memory and signed connected-peer claims in IndexedDB. Validate save-state version, slot, memory size, player transforms, seed, preview encoding, timestamp, and SHA-256 digest before restoration. Fall back to isolated volatile memory when IndexedDB fails.
 
 ### Peer protocols
 

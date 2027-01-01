@@ -4,6 +4,8 @@ export interface ScoreData {
 }
 import { AchievementManager } from './AchievementManager';
 import { ScoreLedger, type ScoreBoard, type ScoreEntry } from './ScoreLedger';
+import { SAVE_STATE_DATABASE_NAME } from './persistence/SaveState';
+import { SCORE_DATABASE_NAME } from '../net/swarm/SwarmScoreStore';
 
 export class SaveManager {
     private static STORAGE_KEY_V1 = 'bios_arcade_saves_v1';
@@ -95,6 +97,17 @@ export class SaveManager {
     public static getLeaderboards(): ScoreBoard[] {
         this.ledger ??= new ScoreLedger(localStorage);
         return this.ledger.getBoards();
+    }
+
+    // Resolves to false when another tab still holds a database open.
+    public static async wipe(): Promise<boolean> {
+        const deleted = await Promise.all([SCORE_DATABASE_NAME, SAVE_STATE_DATABASE_NAME].map(name => new Promise<boolean>(resolve => {
+            const request = indexedDB.deleteDatabase(name);
+            request.onsuccess = () => resolve(true);
+            request.onerror = request.onblocked = () => resolve(false);
+        }).catch(() => false)));
+        localStorage.clear();
+        return deleted.every(Boolean);
     }
 
     private static save() {

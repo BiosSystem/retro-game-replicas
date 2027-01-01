@@ -1,3 +1,4 @@
+import { isPanelShortcut } from '../shortcuts';
 import { AudioEngine } from '../../engine/AudioEngine';
 import { validateSoundPatch, type PatchWaveform, type SoundPatch } from '../../audio/patches/SoundPatch';
 import { SoundPatchStore, type PatchSlot } from '../../audio/patches/SoundPatchStore';
@@ -22,7 +23,7 @@ export class ModManagerController {
   private bind() {
     document.getElementById('mod-manager-toggle')?.addEventListener('click', () => this.toggle());
     this.pick('[data-close]').addEventListener('click', () => this.toggle(false));
-    window.addEventListener('keydown', event => { const target = event.target as HTMLElement | null; const typing = target?.matches('input, textarea, select'); if (event.code === 'KeyO' && !event.ctrlKey && !event.metaKey && !typing) this.toggle(); if (event.code === 'Escape' && !this.root.hidden) this.toggle(false); });
+    window.addEventListener('keydown', event => { if (isPanelShortcut(event, 'KeyO')) this.toggle(); if (event.code === 'Escape' && !this.root.hidden) this.toggle(false); });
     const drop = this.pick('[data-drop]'); const file = this.pick('[data-file]') as HTMLInputElement;
     drop.addEventListener('click', () => file.click()); file.addEventListener('change', () => { const selected = file.files?.[0]; if (selected) void this.readFile(selected); });
     drop.addEventListener('dragover', event => { event.preventDefault(); drop.classList.add('dragging'); });

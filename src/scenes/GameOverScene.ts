@@ -3,6 +3,7 @@ import { InputManager } from '../engine/InputManager';
 import { SaveManager } from '../engine/SaveManager';
 import { readGamepadMenuInput, type GamepadMenuState } from '../engine/input/GamepadMenuInput';
 import { createNeonPanel } from '../ui/arcade/NeonUi';
+import { RetroProfileStore } from '../ui/profile/RetroProfile';
 
 interface GameOverData {
   scene: string;
@@ -58,7 +59,7 @@ export default class GameOverScene extends Phaser.Scene {
       this.scene.stop();
       return;
     }
-    if (this.gameOverData.submitScore) SaveManager.submitScore(this.gameOverData.scene, difficulty, score);
+    this.saveScore();
     this.scene.stop();
     const source = this.scene.get(this.gameOverData.scene);
     if (source) source.scene.restart(this.gameOverData.restartData ?? { difficulty });
@@ -68,9 +69,15 @@ export default class GameOverScene extends Phaser.Scene {
   private quit() {
     if (this.confirmed) return;
     this.confirmed = true;
+    this.saveScore();
     this.scene.stop();
     this.scene.stop(this.gameOverData.scene);
     this.scene.start('LobbyScene');
+  }
+
+  private saveScore() {
+    const { scene, difficulty = 'NORMAL', score = 0, submitScore } = this.gameOverData;
+    if (submitScore) SaveManager.submitScore(scene, difficulty, score, new RetroProfileStore(localStorage).load().name);
   }
 }
 

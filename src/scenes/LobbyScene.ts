@@ -7,6 +7,7 @@ import { SaveManager } from '../engine/SaveManager';
 import { AchievementManager } from '../engine/AchievementManager';
 import { AudioEngine } from '../engine/AudioEngine';
 import { InputManager } from '../engine/InputManager';
+import { OVERLAY_SCENES } from '../sceneRegistry';
 import { GamepadButton } from '../engine/input/GamepadHandler';
 import { AttractController, CreditLedger } from '../ui/menu/ArcadeSession';
 import { mountGameScene } from '../ui/menu/SceneLifecycle';
@@ -353,6 +354,9 @@ export default class LobbyScene extends Phaser.Scene {
         this.updateGameSelection(1);
       }
     }
+    // The lobby keeps running under its own menus, so it must leave their keys and buttons alone.
+    const covered = this.scene.manager.getScenes(true).some(scene => OVERLAY_SCENES.has(scene.scene.key));
+    if (this.input.keyboard) this.input.keyboard.enabled = !covered;
     const pad = InputManager.getGamepadFrames()[0];
     if (pad) {
       const up = Boolean(pad.buttons & GamepadButton.DPAD_UP) || pad.leftY < -0.5;
@@ -363,13 +367,13 @@ export default class LobbyScene extends Phaser.Scene {
       const achievements = Boolean(pad.buttons & GamepadButton.NORTH);
       const profile = Boolean(pad.buttons & GamepadButton.WEST);
 
-      if (up && !this.padLastState.up) { this.registerActivity(); this.handleUp(); }
-      if (down && !this.padLastState.down) { this.registerActivity(); this.handleDown(); }
-      if (button && !this.padLastState.button) { this.registerActivity(); this.handleSpace(); }
-      if (back && !this.padLastState.back) { this.registerActivity(); this.handleEsc(); }
-      if (start && !this.padLastState.start && this.mode !== 'DIFFICULTY_SELECT') this.scene.launch('SettingsScene', { scene: this.scene.key });
-      if (achievements && !this.padLastState.achievements && this.mode !== 'DIFFICULTY_SELECT') this.scene.launch('AchievementsScene');
-      if (profile && !this.padLastState.profile && this.mode !== 'DIFFICULTY_SELECT') this.scene.launch('ProfileScene');
+      if (!covered && up && !this.padLastState.up) { this.registerActivity(); this.handleUp(); }
+      if (!covered && down && !this.padLastState.down) { this.registerActivity(); this.handleDown(); }
+      if (!covered && button && !this.padLastState.button) { this.registerActivity(); this.handleSpace(); }
+      if (!covered && back && !this.padLastState.back) { this.registerActivity(); this.handleEsc(); }
+      if (!covered && start && !this.padLastState.start && this.mode !== 'DIFFICULTY_SELECT') this.scene.launch('SettingsScene', { scene: this.scene.key });
+      if (!covered && achievements && !this.padLastState.achievements && this.mode !== 'DIFFICULTY_SELECT') this.scene.launch('AchievementsScene');
+      if (!covered && profile && !this.padLastState.profile && this.mode !== 'DIFFICULTY_SELECT') this.scene.launch('ProfileScene');
 
       this.padLastState = { up, down, button, back, start, achievements, profile };
     } else {

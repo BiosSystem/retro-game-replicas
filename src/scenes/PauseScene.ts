@@ -48,8 +48,8 @@ export default class PauseScene extends Phaser.Scene {
             // the main game's InputManager update cycle might be paused, but wait, InputManager runs globally.
             // Let's rely on standard events to avoid clash with game scene.
             this.input.keyboard?.on('keydown-ESC', () => this.resume());
-            this.input.keyboard?.on('keydown-ArrowUp', () => this.navigate(-1));
-            this.input.keyboard?.on('keydown-ArrowDown', () => this.navigate(1));
+            this.input.keyboard?.on('keydown-UP', () => this.navigate(-1));
+            this.input.keyboard?.on('keydown-DOWN', () => this.navigate(1));
             this.input.keyboard?.on('keydown-SPACE', () => this.select());
             this.input.keyboard?.on('keydown-ENTER', () => this.select());
         });

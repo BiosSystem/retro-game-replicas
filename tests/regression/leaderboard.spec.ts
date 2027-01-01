@@ -21,3 +21,13 @@ test('open and filter the local-first leaderboard center', async ({ page }) => {
   await page.keyboard.press('KeyL');
   await expect(panel).toBeHidden();
 });
+
+test('labels a connected score as signed, not verified', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#app canvas').first().waitFor();
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent('arcade-swarm-board', { detail: [{ version: 1, id: 'probe', player: 'PEER', game: 'TetrisScene', score: 900, replayHash: '', clock: 1, publicKey: '', signature: '' }] })));
+  await page.locator('#leaderboard-toggle').click();
+  const panel = page.locator('.leaderboard-center');
+  await expect(panel.locator('[data-list]')).toContainText('PEER SIGNED');
+  await expect(panel).not.toContainText('VERIFIED');
+});

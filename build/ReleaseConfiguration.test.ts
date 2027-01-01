@@ -26,6 +26,9 @@ describe('release configuration', () => {
     for (const header of ['Content-Security-Policy', 'Cross-Origin-Opener-Policy', 'Cross-Origin-Embedder-Policy', 'Cross-Origin-Resource-Policy', 'X-Content-Type-Options', 'Permissions-Policy']) expect(nginx).toContain(header);
     expect(nginx).toContain('try_files $uri $uri/ /index.html');
     expect(nginx).toContain('location = /healthz');
+    // add_header in a location drops the inherited headers, and an isolated page refuses a worker script without this one.
+    const staticFiles = nginx.slice(nginx.indexOf('location ~*'));
+    expect(staticFiles).toContain('add_header Cross-Origin-Embedder-Policy "require-corp" always;');
     const dockerfile = read('Dockerfile');
     // Fully pinned tags on the Node 24 line; the exact patch is Dependabot's to move.
     expect(dockerfile).toMatch(/^FROM node:24\.\d+\.\d+-alpine3\.\d+ AS builder\r?$/m);

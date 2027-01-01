@@ -11,7 +11,7 @@ fn mie_phase(cosTheta: f32, g: f32) -> f32 {
 @compute @workgroup_size(8, 8)
 fn main(@builtin(global_invocation_id) id: vec3u) {
   if (id.x >= params.width || id.y >= params.height) { return; }
-  let uv = (vec2f(id.xy) + 0.5) / vec2f(params.width, params.height);
+  let uv = (vec2f(id.xy) + 0.5) / vec2f(f32(params.width), f32(params.height));
   let ray = normalize(vec3f((uv - 0.5) * 2.0, 1.0));
   let cosTheta = dot(ray, normalize(params.light));
   var depth = 0.0;
