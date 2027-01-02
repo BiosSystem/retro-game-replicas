@@ -18,6 +18,10 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+      # Phaser minors are upgraded by hand: 4.3 draws shapes differently, may separate Arcade
+      # collisions in another order (replays depend on it) and is over the bundle budget.
+      - dependency-name: "phaser"
+        update-types: ["version-update:semver-minor"]
     groups:
       npm-production:
         dependency-type: production
