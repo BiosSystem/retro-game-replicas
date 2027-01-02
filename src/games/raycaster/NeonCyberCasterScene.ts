@@ -442,6 +442,7 @@ export default class NeonCyberCasterScene extends Phaser.Scene {
           !this.entities.some((candidate) => candidate.kind === "ENEMY")
         )
           this.scene.restart({
+            ...this.scene.settings.data,
             difficulty: this.difficulty,
             mode: this.mode,
             level: this.level + 1,

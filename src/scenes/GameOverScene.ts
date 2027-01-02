@@ -22,7 +22,11 @@ export default class GameOverScene extends Phaser.Scene {
 
   constructor() { super('GameOverScene'); }
 
-  init(data: GameOverData) { this.gameOverData = data; }
+  init(data: GameOverData) {
+    // A watched replay is not the viewer's own game, so its score is never saved.
+    const source = this.scene.get(data.scene)?.scene.settings.data as { replay?: boolean } | undefined;
+    this.gameOverData = { ...data, submitScore: data.submitScore && !source?.replay };
+  }
 
   create() {
     window.dispatchEvent(new CustomEvent('arcade-game-over', { detail: { scene: this.gameOverData.scene, score: this.gameOverData.score ?? 0 } }));

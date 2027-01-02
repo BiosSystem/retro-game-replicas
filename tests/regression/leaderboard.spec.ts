@@ -25,9 +25,12 @@ test('open and filter the local-first leaderboard center', async ({ page }) => {
 test('labels a connected score as signed, not verified', async ({ page }) => {
   await page.goto('/');
   await page.locator('#app canvas').first().waitFor();
-  await page.evaluate(() => window.dispatchEvent(new CustomEvent('arcade-swarm-board', { detail: [{ version: 1, id: 'probe', player: 'PEER', game: 'TetrisScene', score: 900, replayHash: '', clock: 1, publicKey: '', signature: '' }] })));
   await page.locator('#leaderboard-toggle').click();
   const panel = page.locator('.leaderboard-center');
-  await expect(panel.locator('[data-list]')).toContainText('PEER SIGNED');
+  // The stored board loads at startup and can replace the probe, so send it until it shows.
+  await expect(async () => {
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent('arcade-swarm-board', { detail: [{ version: 1, id: 'probe', player: 'PEER', game: 'TetrisScene', score: 900, replayHash: '', clock: 1, publicKey: '', signature: '' }] })));
+    await expect(panel.locator('[data-list]')).toContainText('PEER SIGNED', { timeout: 500 });
+  }).toPass({ timeout: 5000 });
   await expect(panel).not.toContainText('VERIFIED');
 });

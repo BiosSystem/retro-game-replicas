@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 interface TestScene { options: string[]; selectedIndex: number; selectOption(): void; scene: { launch(key: string, data: unknown): void; pause(): void } }
 type TestWindow = Window & { game: { scene: { getScene(key: string): unknown; isActive(key: string): boolean } } };
+interface Caster { entities: { kind: string; x: number; y: number }[]; x: number; y: number; level: number; score: number; finish(): void }
 
 test('keeps achievements after a reload and adds to them', async ({ page }) => {
   await open(page);
@@ -26,11 +27,7 @@ test('saves the score when the player quits from Game Over', async ({ page }) =>
 test('records the whole game across a pause and replays it from the lobby', async ({ page }) => {
   await open(page);
   await startSnake(page);
-  const before = await page.evaluate(() => new Promise<number>(resolve => {
-    const started = performance.now(); let frames = 0;
-    const count = () => { frames++; if (performance.now() - started < 600) requestAnimationFrame(count); else resolve(frames); };
-    requestAnimationFrame(count);
-  }));
+  const before = await countFrames(page, 600);
   await page.keyboard.press('Escape');
   await expectActive(page, 'PauseScene');
   await page.waitForTimeout(300);
@@ -64,6 +61,73 @@ test('starts a new recording when a paused game is restarted', async ({ page }) 
   const first = await latestReplay(page);
   await gameOver(page, 5);
   await expect.poll(async () => (await latestReplay(page)).durationTicks).not.toBe(first.durationTicks);
+});
+
+test('records every Cyber-Caster floor in one replay', async ({ page }) => {
+  await open(page);
+  await startCaster(page);
+  const firstFloor = await countFrames(page, 1500);
+  await nextFloor(page);
+  const secondFloor = await countFrames(page, 300);
+  await finishCaster(page, 350);
+  await expect.poll(async () => (await latestReplay(page)).durationTicks).toBeGreaterThanOrEqual(firstFloor + secondFloor - 5);
+});
+
+test('does not save the score of a watched replay or let it steer the next game', async ({ page }) => {
+  await open(page);
+  await startCaster(page);
+  await page.waitForTimeout(3000);
+  await finishCaster(page, 100);
+  await page.keyboard.press('Escape');
+  await expectActive(page, 'LobbyScene');
+  const scores = () => page.evaluate(() => (JSON.parse(localStorage.getItem('bios_arcade_ledger_v3') ?? '{}')['RaycasterScene:NORMAL-SOLO'] as { score: number }[]).map(entry => entry.score));
+  expect(await scores()).toEqual([100]);
+
+  // The replay goes on to the next floor and stays a replay there.
+  await page.keyboard.press('r');
+  await expectActive(page, 'RaycasterScene');
+  await nextFloor(page);
+  expect(await replaying(page)).toBe(true);
+  await finishCaster(page, 350);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await expectActive(page, 'LobbyScene');
+  expect(await scores()).toEqual([100]);
+  await expect.poll(() => replaying(page)).toBe(false);
+
+  // Fire on Game Over starts a game of the player's own instead of asking for initials.
+  await page.keyboard.press('r');
+  await expectActive(page, 'RaycasterScene');
+  await finishCaster(page, 350);
+  await page.keyboard.press('Space');
+  await expectActive(page, 'RaycasterScene');
+  expect(await isActive(page, 'NameEntryScene')).toBe(false);
+  expect(await replaying(page)).toBe(false);
+  await finishCaster(page, 200);
+  await page.keyboard.press('Escape');
+  await expectActive(page, 'LobbyScene');
+  expect(await scores()).toEqual([200, 100]);
+});
+
+test('restarts a watched replay from Pause as a game of the player', async ({ page }) => {
+  await open(page);
+  await startCaster(page);
+  await page.waitForTimeout(3000);
+  await finishCaster(page, 100);
+  await page.keyboard.press('Escape');
+  await expectActive(page, 'LobbyScene');
+  await page.keyboard.press('r');
+  await expectActive(page, 'RaycasterScene');
+  await nextFloor(page);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await expectActive(page, 'PauseScene');
+  await page.waitForTimeout(300);
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expectActive(page, 'RaycasterScene');
+  expect(await replaying(page)).toBe(false);
+  expect(await page.evaluate(() => { const { level, score } = (window as unknown as TestWindow).game.scene.getScene('RaycasterScene') as Caster; return { level, score }; })).toEqual({ level: 1, score: 0 });
 });
 
 test('wipes scores and save states from every store', async ({ page }) => {
@@ -123,6 +187,33 @@ async function open(page: Page) {
 async function startSnake(page: Page) {
   await page.evaluate(() => { const lobby = (window as unknown as TestWindow).game.scene.getScene('LobbyScene') as { handleSpace(): void }; lobby.handleSpace(); lobby.handleSpace(); });
   await expectActive(page, 'SnakeScene');
+}
+async function startCaster(page: Page) {
+  await page.evaluate(() => { const lobby = (window as unknown as TestWindow).game.scene.getScene('LobbyScene') as { games: { scene: string }[]; selectedGameIndex: number; handleSpace(): void }; lobby.selectedGameIndex = lobby.games.findIndex(game => game.scene === 'RaycasterScene'); lobby.handleSpace(); lobby.handleSpace(); });
+  await expectActive(page, 'RaycasterScene');
+}
+async function nextFloor(page: Page) {
+  await page.evaluate(() => { const caster = (window as unknown as TestWindow).game.scene.getScene('RaycasterScene') as Caster; caster.entities = caster.entities.filter(entity => entity.kind === 'EXIT'); caster.x = caster.entities[0].x; caster.y = caster.entities[0].y; });
+  await expect.poll(() => page.evaluate(() => ((window as unknown as TestWindow).game.scene.getScene('RaycasterScene') as Caster).level)).toBe(2);
+}
+async function finishCaster(page: Page, score: number) {
+  await page.evaluate(value => { const caster = (window as unknown as TestWindow).game.scene.getScene('RaycasterScene') as Caster; caster.score = value; caster.finish(); }, score);
+  await expectActive(page, 'GameOverScene');
+  await page.waitForTimeout(250);
+}
+// The panel's clock only moves while a replay is steering the game.
+async function replaying(page: Page) {
+  const clock = () => page.locator('.replay-hud [data-time]').evaluate(output => (output as HTMLOutputElement).value);
+  const before = await clock();
+  await page.waitForTimeout(400);
+  return await clock() !== before;
+}
+function countFrames(page: Page, duration: number) {
+  return page.evaluate(limit => new Promise<number>(resolve => {
+    const started = performance.now(); let frames = 0;
+    const count = () => { frames++; if (performance.now() - started < limit) requestAnimationFrame(count); else resolve(frames); };
+    requestAnimationFrame(count);
+  }), duration);
 }
 async function gameOver(page: Page, score: number) {
   await page.evaluate(value => {

@@ -344,6 +344,10 @@ export default class LobbyScene extends Phaser.Scene {
   }
 
   update(_time: number, delta: number) {
+    // The lobby keeps running under its own menus, so it must leave their keys and buttons alone.
+    const covered = this.scene.manager.getScenes(true).some(scene => OVERLAY_SCENES.has(scene.scene.key));
+    if (this.input.keyboard) this.input.keyboard.enabled = !covered;
+    if (covered) this.registerActivity();
     const carousel = this.carousel.update(delta);
     this.previewGfx.setX((carousel.position - this.selectedGameIndex) * 10);
     this.drawPreview(this.time.now);
@@ -354,9 +358,6 @@ export default class LobbyScene extends Phaser.Scene {
         this.updateGameSelection(1);
       }
     }
-    // The lobby keeps running under its own menus, so it must leave their keys and buttons alone.
-    const covered = this.scene.manager.getScenes(true).some(scene => OVERLAY_SCENES.has(scene.scene.key));
-    if (this.input.keyboard) this.input.keyboard.enabled = !covered;
     const pad = InputManager.getGamepadFrames()[0];
     if (pad) {
       const up = Boolean(pad.buttons & GamepadButton.DPAD_UP) || pad.leftY < -0.5;

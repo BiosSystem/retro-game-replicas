@@ -1,6 +1,6 @@
 # Feature checks
 
-Run on 2027-01-01 on Windows with Node 24. All 374 Vitest tests pass, and so do TypeScript analysis, the production build, the bundle ceiling and its three fixtures. All 83 Chromium tests pass, including the WebGPU tests on a real graphics card. The three WebKit smoke tests pass.
+Run on 2027-01-02 on Windows with Node 24. All 374 Vitest tests pass, and so do TypeScript analysis, the production build, the bundle ceiling and its three fixtures. All Chromium tests pass, including the WebGPU tests on a real graphics card. The three WebKit smoke tests pass.
 
 Not run: the three Firefox smoke tests, because Firefox was not installed on that machine, the container build, and the Cargo and desktop builds. CI runs Firefox, the container build and the Cargo check on every pull request. The worker headers were checked in Chromium with a small server that reads `nginx.conf`, not with the container.
 
@@ -15,7 +15,7 @@ The table lists the tests for each feature. An entry that says Gap names somethi
 | Achievements (4) with toast and overlay | `tests/regression/game-catalog.spec.ts`, `tests/regression/player-data.spec.ts` | Gap: no test earns an achievement by playing and reads the toast. |
 | Local score boards (top ten per game and difficulty) and leaderboard centre | `src/engine/Persistence.test.ts`, `src/ui/swarm/LeaderboardModel.test.ts`, `tests/regression/leaderboard.spec.ts` | Gap: SaveManager, including the move from the v1 to the v2 format, has no unit test. |
 | Player profile with generated avatar | `src/ui/profile/RetroProfile.test.ts`, `tests/regression/arcade.spec.ts` | No screen edits the name except the initials entry, which starts at AAA instead of the stored name. |
-| Credits, free play and attract mode | `src/ui/menu/ArcadeSession.test.ts` | Not tested in a browser. |
+| Credits, free play and attract mode | `src/ui/menu/ArcadeSession.test.ts`, `tests/regression/keyboard-menus.spec.ts` | The browser test only checks that attract mode waits while a menu is open. |
 | Chiptune Tracker Studio and audio engine | `src/core/audio/__tests__/ChiptuneTracker.spec.ts`, `src/core/audio/__tests__/TrackerProjectStore.spec.ts`, `src/scenes/tracker/__tests__/TrackerStudioModels.spec.ts`, `src/engine/AudioEngine.test.ts`, `src/audio/AudioVoiceAllocator.test.ts`, `src/audio/bgm/ChiptuneSequencer.test.ts`, `tests/e2e/tracker-studio.spec.ts` | No audio was listened to. Gap: the other scenes that claim a shortcut key have no browser test of their own. |
 | Cabinet Art / Decal Workshop | `src/scenes/workshop/__tests__/WorkshopModels.spec.ts`, `src/core/graphics/vector/__tests__/VectorArt.spec.ts`, `tests/e2e/cabinet-workshop.spec.ts` | The code was not read in depth. |
 | Homebrew cartridge player (.neongame bytecode VM) | `src/core/scripting/__tests__/ScriptingRuntime.spec.ts`, `tests/e2e/cartridge-runtime.spec.ts` | No fuzzing of the cartridge format was done. |

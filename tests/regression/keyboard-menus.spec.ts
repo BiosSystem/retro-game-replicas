@@ -49,6 +49,19 @@ test('leaves the lobby alone while settings are open over it', async ({ page }) 
   await expect.poll(() => read(page, 'LobbyScene', 'selectedGameIndex')).toBe(1);
 });
 
+test('keeps attract mode off while settings are open over the lobby', async ({ page }) => {
+  await page.keyboard.press('s');
+  await expectActive(page, 'SettingsScene');
+  await page.waitForTimeout(200);
+  await page.evaluate(() => {
+    const lobby = (window as unknown as TestWindow).game.scene.getScene('LobbyScene') as unknown as { attract: { registerInput(now: number): void }; nextAttractCycle: number };
+    lobby.attract.registerInput(-60_000);
+    lobby.nextAttractCycle = 0;
+  });
+  await page.waitForTimeout(300);
+  expect(await read(page, 'LobbyScene', 'selectedGameIndex')).toBe(0);
+});
+
 test('enters initials for a high score with the arrow keys', async ({ page }) => {
   await startSnake(page);
   await page.evaluate(() => {

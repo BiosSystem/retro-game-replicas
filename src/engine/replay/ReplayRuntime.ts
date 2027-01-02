@@ -1,4 +1,4 @@
-import type Phaser from 'phaser';
+import Phaser from 'phaser';
 import { InputManager } from '../InputManager';
 import { ReplayPlayer, ReplayRecorder, signReplay, verifyReplay, type ReplayLedger, type SignedReplay } from './ReplayEngine';
 import { loadGameScene, OVERLAY_SCENES } from '../../sceneRegistry';
@@ -8,20 +8,21 @@ import type { HighScoreProof } from '../../core/crypto/HighScoreProof';
 export class ReplayRuntime {
   private recorder?: ReplayRecorder; private scene = ''; private player?: ReplayPlayer; private loadedLedger?: ReplayLedger; private root?: HTMLElement; private readonly game: Phaser.Game;
   constructor(game: Phaser.Game) { this.game = game; this.installHud(); window.addEventListener('keydown', event => { if (isPanelShortcut(event, 'KeyR') && (!this.root?.hidden || this.game.scene.isActive('LobbyScene'))) this.toggleHud(); }); }
-  sample() { if (this.player) { const state = this.player.step(); InputManager.setReplayMask(state.mask); this.syncHud(state.tick, state.progress); if (state.progress >= 1) { this.player.pause(); this.player = undefined; InputManager.setReplayMask(null); } } else this.record(); }
+  sample() { if (this.player && this.game.scene.getScene(this.scene).sys.settings.status >= Phaser.Scenes.SHUTDOWN) this.endGame(); if (this.player) { const state = this.player.step(); InputManager.setReplayMask(state.mask); this.syncHud(state.tick, state.progress); if (state.progress >= 1) { this.player.pause(); this.player = undefined; InputManager.setReplayMask(null); } } else this.record(); }
   private record() {
     const scenes = this.game.scene.getScenes(true);
     if (scenes.some(scene => scene.scene.key === 'GameOverScene')) return this.endRecording();
     // A menu over a game only interrupts it: keep the recorder and add nothing until the game runs again.
     if (scenes.some(scene => OVERLAY_SCENES.has(scene.scene.key))) return;
     const scene = scenes.find(candidate => candidate.scene.key !== 'LobbyScene')?.scene.key ?? '';
-    if (scene !== this.scene) { this.endRecording(); this.scene = scene; if (scene) { this.recorder = new ReplayRecorder(scene, 0x42594f53); this.endWithScene(scene); } }
+    if (scene !== this.scene) { this.endRecording(); this.scene = scene; if (scene) { this.recorder = new ReplayRecorder(scene, 0x42594f53); this.endOnRestart(scene); } }
     this.recorder?.record(InputManager.getP1Mask());
   }
   private endRecording = () => { if (this.recorder) void this.persist(this.recorder.finish()); this.recorder = undefined; this.scene = ''; };
-  // A restart keeps the scene key, so the shutdown event is what separates two games.
-  private endWithScene(scene: string) { this.game.scene.getScene(scene)?.events.once('shutdown', this.endRecording); }
-  async load(ledger: ReplayLedger) { if (!this.game.scene.keys[ledger.scene]) this.game.scene.add(ledger.scene, await loadGameScene(ledger.scene), false); this.recorder = undefined; this.scene = ledger.scene; this.loadedLedger = ledger; for (const running of this.game.scene.getScenes(false)) if (running.scene.isActive() || running.scene.isPaused()) this.game.scene.stop(running.scene.key); this.game.scene.start(ledger.scene, { seed: ledger.seed, replay: true, difficulty: 'NORMAL', mode: 'SOLO' }); this.endWithScene(ledger.scene); this.player = new ReplayPlayer(ledger); this.player.play(); InputManager.setReplayMask(0); this.showHud(true); }
+  private endGame() { this.endRecording(); if (this.player) InputManager.setReplayMask(null); this.player = undefined; this.showHud(false); }
+  // A restart keeps the scene key, so the start event separates two games. A start on a higher level is the next floor of the same game.
+  private endOnRestart(key: string) { const { events, settings } = this.game.scene.getScene(key).sys; const level = () => Number((settings.data as { level?: number }).level ?? 1); const before = level(); events.once('start', () => level() > before ? this.endOnRestart(key) : this.endGame()); }
+  async load(ledger: ReplayLedger) { if (!this.game.scene.keys[ledger.scene]) this.game.scene.add(ledger.scene, await loadGameScene(ledger.scene), false); this.recorder = undefined; this.loadedLedger = ledger; for (const running of this.game.scene.getScenes(false)) if (running.scene.isActive() || running.scene.isPaused()) this.game.scene.stop(running.scene.key); this.game.scene.start(ledger.scene, { seed: ledger.seed, replay: true, difficulty: 'NORMAL', mode: 'SOLO' }); this.scene = ledger.scene; this.endOnRestart(ledger.scene); this.player = new ReplayPlayer(ledger); this.player.play(); InputManager.setReplayMask(0); this.showHud(true); }
   async prove(scene: string, score: number) { if (!this.recorder || this.scene !== scene || !Number.isFinite(score)) return; const ledger = this.recorder.finish(); const crypto = await import('../../core/crypto/HighScoreProof'); const { VerifiedScoreStore } = await import('../../core/leaderboard/VerifiedScoreStore'); const proof = await crypto.signProof(scene, Math.max(0, Math.floor(score)), crypto.compressReplay(ledger), await crypto.createProofIdentity()); new VerifiedScoreStore().put(proof); window.dispatchEvent(new CustomEvent('arcade-proof-ready', { detail: proof })); return proof; }
   async watchProof(proof: HighScoreProof) { const { expandReplay } = await import('../../core/crypto/HighScoreProof'); const masks = expandReplay(proof.replay); const inputs: ReplayLedger['inputs'] = []; for (let tick = 0; tick < masks.length; tick++) if (tick === 0 || masks[tick] !== masks[tick - 1]) inputs.push({ tick, mask: masks[tick] }); await this.load({ version: 1, scene: proof.game, seed: proof.replay.seed, tickRate: 60, durationTicks: proof.replay.ticks, inputs }); }
   private async persist(ledger: ReplayLedger) { const signed = await signReplay(ledger); const json = JSON.stringify(signed); if (json.length < 262144) localStorage.setItem('retro_replay_latest_v1', json); }

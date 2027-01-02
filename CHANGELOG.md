@@ -2,11 +2,13 @@
 
 ### Fixed
 - Move the Pause, Settings, initials and controller setup menus with the arrow keys again. They listened for key names Phaser never sends, so a keyboard player could only pick the first item and every high score was saved as AAA.
-- Keep the lobby still while Settings, Achievements or Profile is open over it. The same key or button press also moved the lobby and could start a game.
+- Keep the lobby still while Settings, Achievements or Profile is open over it. The same key or button press also moved the lobby and could start a game. Attract mode waits until the menu is closed.
 - Load stored achievements at startup. They showed as locked after every reload, and the next game overwrote them. Achievements already overwritten cannot be restored.
 - Restore the chosen volume when sound is switched off and on. Muting used to store a volume of 0. SOUND: OFF now stays silent until it is switched on, even when the volume is changed. A volume of 0 left by an older version becomes 50% when sound is switched on.
 - Save the score under the profile name when a player quits from Game Over. Scores that are not a record and are followed by a restart also use the profile name instead of AAA.
 - Record the whole game in the latest replay. The Game Over screen replaced it, and a pause cut off everything before it. The signed score proof holds the game as well. Watching a replay closes the lobby behind it, and `R` starts one only from the lobby.
+- Keep the score of a watched replay out of the viewer's own score board.
+- Stop a replay when the player leaves or restarts it. It kept steering player 1 in the next game, and that game was not recorded.
 - Keep Tracker Studio note keys, and the keys other scenes use, away from the global panels. Save states move from `V` to `K`, because `V` also opens the visual mod studio. The on-screen button is unchanged.
 - Delete connected scores and Neon Epoch save states together with the rest in WIPE SAVE DATA. The question names save states, and a message appears when another tab keeps some data in use.
 - Let web workers start in the supplied container, so Neon Genesis evolves there. Static files lacked the `Cross-Origin-Embedder-Policy` header. Each new version now downloads its offline files fresh, so returning visitors get the corrected header too. Rebuild the image to apply it.

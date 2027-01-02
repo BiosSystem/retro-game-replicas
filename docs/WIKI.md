@@ -14,7 +14,7 @@ Use this document as the concise architecture, deployment, and security overview
 - Generate graphics, stages, previews, particles, and audio at runtime.
 - Package the production frontend inside a minimal Tauri v2 shell with only `core:default` permissions and an unprivileged Nginx container option.
 
-The Rust shell exposes no custom IPC commands and performs no filesystem score access. Keep local score boards and preferences in `localStorage`. Keep Wasm save states and verified connected-peer claims in IndexedDB with bounded memory fallbacks where implemented.
+The Rust shell exposes no custom IPC commands and performs no filesystem score access. Keep local score boards and preferences in `localStorage`. Keep Wasm save states and signed connected-peer claims in IndexedDB with bounded memory fallbacks where implemented.
 
 ## Product scope
 

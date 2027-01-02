@@ -86,7 +86,9 @@ export default class PauseScene extends Phaser.Scene {
                 break;
             case 1:
                 const src = this.scene.get(this.sourceScene);
-                const restartData = { ...(src?.scene.settings.data ?? {}) };
+                const data = (src?.scene.settings.data ?? {}) as { replay?: boolean; difficulty?: string; mode?: string };
+                // Restarting a watched replay starts a game of the player's own, without the replay's level and score.
+                const restartData = data.replay ? { difficulty: data.difficulty, mode: data.mode } : { ...data };
                 this.scene.stop('PauseScene');
                 if (src) src.scene.restart(restartData);
                 break;
