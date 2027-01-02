@@ -2,7 +2,11 @@
 
 ## v2.6 visual overhaul
 
-The next production focus is a catalog-wide visual overhaul. The work begins with shared visual infrastructure, bundle recovery under the existing 1.95 MB ceiling, and three flagship benchmark scenes: Neon Relay, Neon Vector, and Neon Epoch. See [Visual Overhaul Plan](VISUAL_OVERHAUL_PLAN.md) for tiering, technical constraints, art direction, and scene-level acceptance gates.
+The first pass over all scenes is part of v2.5.0. What remains is the work the plan still lists as open. The work began with shared visual infrastructure, bundle recovery under the existing 1.95 MB ceiling, and three flagship benchmark scenes: Neon Relay, Neon Vector, and Neon Epoch. See [Visual Overhaul Plan](VISUAL_OVERHAUL_PLAN.md) for tiering, technical constraints, art direction, and scene-level acceptance gates.
+
+## v2.5.0 release status
+
+Released on 2027-01-02 with the sandboxed bytecode VM and the cartridge player (P1 below), the redrawn games and the fixes listed in the changelog. P2 and P3 were not built and are not part of the release.
 
 ## v2.5.0 development cycle
 
