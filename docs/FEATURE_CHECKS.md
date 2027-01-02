@@ -2,7 +2,7 @@
 
 Run on 2027-01-02 on Windows with Node 24. All 374 Vitest tests pass, and so do TypeScript analysis, the production build, the bundle ceiling and its three fixtures. All Chromium tests pass, including the WebGPU tests on a real graphics card. The three WebKit smoke tests pass.
 
-Not run: the three Firefox smoke tests, because Firefox was not installed on that machine, the container build, and the Cargo and desktop builds. CI runs Firefox, the container build and the Cargo check on every pull request. The worker headers were checked in Chromium with a small server that reads `nginx.conf`, not with the container.
+Not run on that machine: the three Firefox smoke tests, the container build, and the Cargo and desktop builds. CI ran Firefox, the container build with its header checks and the Cargo check on 2027-01-02, and all passed. The worker headers were also checked in Chromium with a small server that reads `nginx.conf`.
 
 The table lists the tests for each feature. An entry that says Gap names something no test covers.
 
@@ -26,4 +26,4 @@ The table lists the tests for each feature. An entry that says Gap names somethi
 | CRT display modes, scaling and shader workshop | `src/engine/graphics/CrtShaderPipeline.test.ts`, `src/engine/graphics/DisplayScaler.test.ts`, `src/core/rendering/crt/ShaderWorkshop.test.ts`, `tests/regression/shader-workshop.spec.ts`, `tests/regression/arcade.spec.ts` | Visual quality was not judged. |
 | Experimental compute and graphics (WebGPU, WebXR, WebCodecs, Wasm SIMD) | `src/engine/compute/ComputePipeline.test.ts`, `src/graphics/volumetric/Volumetric.test.ts`, `src/graphics/raytracing/RayTracing.test.ts`, `src/graphics/pathtracing/PathTracing.test.ts`, `src/graphics/pathtracing/HorizonLensing.test.ts`, `tests/advanced/compute-raycaster.spec.ts` and the other files in tests/advanced | The browser tests accept UNAVAILABLE as a pass, so a machine without a GPU proves nothing about the shaders. XR was not tried on a device. |
 | Offline PWA | `src/engine/OfflineRuntime.test.ts`, `tests/regression/offline.spec.ts` | Updating from an older installed version was not tried. |
-| Container hosting, desktop shell and release pipeline | `build/ReleaseConfiguration.test.ts`, `build/DocumentationLinks.test.ts`, `scripts/verify-performance-baseline.mjs` | The container and the desktop app were not built for this round. The new CI check of the script header has not run yet. |
+| Container hosting, desktop shell and release pipeline | `build/ReleaseConfiguration.test.ts`, `build/DocumentationLinks.test.ts`, `scripts/verify-performance-baseline.mjs` | CI builds the desktop app on Linux for every pull request, and the release workflow builds it for all three systems. They were not installed and played. |

@@ -160,7 +160,7 @@ The production build keeps the Tracker Studio, visualizer, and cartridge player 
 
 ## Verification status
 
-Every pull request runs TypeScript analysis, the Vitest suite, the bundle-gate fixtures, the 1,950,000-byte bundle ceiling, the Chromium regressions, the Firefox and WebKit smoke tests, the container header check, and a locked Cargo check. Follow the live [GitHub Actions workflow](https://github.com/BiosSystem/retro-game-replicas/actions/workflows/release_and_packages.yml) for the current result. [Feature checks](docs/FEATURE_CHECKS.md) lists which tests cover each feature and what is not tested.
+Every pull request runs TypeScript analysis, the Vitest suite, the bundle-gate fixtures, the 1,950,000-byte bundle ceiling, the Chromium regressions, the Firefox and WebKit smoke tests, the container header check, and the desktop build. Follow the live [GitHub Actions workflow](https://github.com/BiosSystem/retro-game-replicas/actions/workflows/release_and_packages.yml) for the current result. [Feature checks](docs/FEATURE_CHECKS.md) lists which tests cover each feature and what is not tested.
 
 ## Fun Zone container hosting
 

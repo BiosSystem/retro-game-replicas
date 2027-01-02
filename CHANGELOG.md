@@ -1,5 +1,12 @@
 ## [Unreleased]
 
+## [v2.5.1] - 2027-01-02
+
+### Fixed
+- Build the desktop apps again. The unused `@tauri-apps/api` package was newer than the Rust crate, so Tauri refused to build and v2.5.0 was published only as a container image. Pull requests now run the desktop build too. (#98)
+
+## [v2.5.0] - 2027-01-02
+
 ### Fixed
 - Move the Pause, Settings, initials and controller setup menus with the arrow keys again. They listened for key names Phaser never sends, so a keyboard player could only pick the first item and every high score was saved as AAA.
 - Keep the lobby still while Settings, Achievements or Profile is open over it. The same key or button press also moved the lobby and could start a game. Attract mode waits until the menu is closed.
@@ -16,6 +23,7 @@
 - Deliver each key press to the scenes once when a frame runs slow. Phaser 4 replayed the queued key events with every new one until the end of the frame, so a single Space could start and then stop Tracker Studio playback and a note key could be entered several times. This was the intermittent `tracker-studio.spec.ts` failure on CI. (#52)
 
 ### Changed
+- Redraw all 28 games and the four hub, studio and player screens with new backgrounds, characters and effects. The rules of the games are unchanged. (#39)
 - Label connected scores and replay proofs as SIGNED instead of VERIFIED. A signature shows which key sent a score, not that the score was played.
 - Remove fixed test counts and sizes from the README, state which WebGPU shaders only diagnostics use, and add `docs/FEATURE_CHECKS.md`.
 - Update Playwright to 1.66.0, the Tauri CLI to 2.13.1, the Tauri API to 2.13.0, Vite to 8.4.2 and terser to 5.51.4. (#75, #81, #85)

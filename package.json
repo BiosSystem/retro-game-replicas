@@ -1,7 +1,7 @@
 {
   "name": "biossystem-neon-arcade",
   "private": true,
-  "version": "2.4.0",
+  "version": "2.5.1",
   "description": "A self-contained procedural arcade platform with 28 original games and a generated Meta-Arcade Hall.",
   "author": "BiosSystem Open Source Community",
   "license": "MIT",
@@ -23,7 +23,6 @@
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
-    "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/cli": "^2.13.1",
     "terser": "5.51.4",
     "typescript": "~6.0.3",
