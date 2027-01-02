@@ -1,5 +1,10 @@
 ## [Unreleased]
 
+## [v2.5.1] - 2027-01-02
+
+### Fixed
+- Build the desktop apps again. The unused `@tauri-apps/api` package was newer than the Rust crate, so Tauri refused to build and v2.5.0 was published only as a container image. Pull requests now run the desktop build too. (#98)
+
 ## [v2.5.0] - 2027-01-02
 
 ### Fixed

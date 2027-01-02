@@ -6,7 +6,7 @@ The first pass over all scenes is part of v2.5.0. What remains is the work the p
 
 ## v2.5.0 release status
 
-Released on 2027-01-02 with the sandboxed bytecode VM and the cartridge player (P1 below), the redrawn games and the fixes listed in the changelog. P2 and P3 were not built and are not part of the release.
+Released on 2027-01-02, with desktop apps from v2.5.1, with the sandboxed bytecode VM and the cartridge player (P1 below), the redrawn games and the fixes listed in the changelog. P2 and P3 were not built and are not part of the release.
 
 ## v2.5.0 development cycle
 

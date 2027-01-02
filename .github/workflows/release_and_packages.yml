@@ -102,8 +102,8 @@ jobs:
         if: always()
         run: docker rm --force biossystem-neon-arcade-validation || true
 
-      - name: Check Tauri Sources
-        run: cargo check --locked --manifest-path src-tauri/Cargo.toml
+      - name: Build Desktop App
+        run: npm run tauri build -- --no-bundle -- --locked
 
   publish-packages:
     name: Publish GitHub Container Package (GHCR) for Cloud Compute (AWS/GCP)
