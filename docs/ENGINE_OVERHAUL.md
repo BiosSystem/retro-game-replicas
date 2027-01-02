@@ -100,11 +100,11 @@ Compile the already validated acyclic Visual Studio graph into event and action 
 
 ## Connected score gossip
 
-Sign canonical score claims with an ephemeral Ed25519 identity. Bind player, game, score, logical clock, public key, and verified replay hash into the signature. Reject invalid shapes, modified claims, oversized batches, and duplicate identifiers. Merge valid claims through an order-independent grow-only map and rebroadcast the bounded 256-claim envelope across each connected `PeerLink`.
+Sign canonical score claims with an ephemeral Ed25519 identity. Bind player, game, score, logical clock, public key, and replay hash into the signature. Reject invalid shapes, modified claims, oversized batches, and duplicate identifiers. Merge valid claims through an order-independent grow-only map and rebroadcast the bounded 256-claim envelope across each connected `PeerLink`.
 
 Bind newly created claim identifiers to the first 64 bits of a SHA-256 public-key fingerprint so simultaneous equal scores from different peers remain distinct. Preserve verification support for previously signed identifiers. Select the relay window by logical clock and identifier instead of lexicographic identifier alone so every peer deterministically forwards the newest 256 known claims.
 
-Persist at most 4,096 verified claims in IndexedDB and render the top ten through the connected-swarm UI. Require one manual ARC1 offer-answer exchange per peer. Provide no background internet discovery, universal global view, authoritative identity, or central anti-cheat guarantee because browser WebRTC cannot discover strangers without signaling infrastructure.
+Persist at most 4,096 signed claims in IndexedDB and render the top ten through the connected-swarm UI. Require one manual ARC1 offer-answer exchange per peer. Provide no background internet discovery, universal global view, authoritative identity, or central anti-cheat guarantee because browser WebRTC cannot discover strangers without signaling infrastructure.
 
 Enforce the persistence ceiling in the same transaction as each write. Index claims by logical clock, delete the oldest indexed records when the store exceeds capacity, wait for transaction completion before reporting success, and hydrate newest-first without materializing an unbounded database.
 
@@ -112,7 +112,7 @@ Keep the 256-claim wire limit at the untrusted peer boundary. Hydrate the bounde
 
 Return the exact claims accepted during each signature-verification merge. Persist those claims directly, independent of their leaderboard rank. Never derive persistence writes from a top-N projection because a valid low score may not appear in that view and would otherwise disappear after restart.
 
-Project persistent device boards and the verified connected-peer view through one source-aware leaderboard center. Keep each device board capped at ten entries per game and difficulty, retain up to fifty projected rows in the visible view, sort by score then timestamp then player, and label every row as device or peer verified. Refresh after every local submission and peer merge. Open the center from the cabinet, with L, or close it with Escape.
+Project persistent device boards and the signed connected-peer view through one source-aware leaderboard center. Keep each device board capped at ten entries per game and difficulty, retain up to fifty projected rows in the visible view, sort by score then timestamp then player, and label every row as device or peer signed. Refresh after every local submission and peer merge. Open the center from the cabinet, with L, or close it with Escape.
 
 Do not send scores to the central service yet. Keep central synchronization pending until the service publishes an HTTPS endpoint, authentication method, request schema, response schema, rate limits, replay-verification policy, and privacy or retention rules. Do not infer these contracts in the client.
 

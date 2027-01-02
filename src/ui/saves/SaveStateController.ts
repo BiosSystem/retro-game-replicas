@@ -1,5 +1,6 @@
 import { arcadeSaveStates, epochSaveBridge } from '../../engine/persistence/SaveStateServices';
 import type { SerializedSaveState } from '../../engine/persistence/SaveState';
+import { isPanelShortcut } from '../shortcuts';
 
 const SLOTS = [
   { id: 'neon_epoch', label: 'AUTOSAVE', manual: false },
@@ -17,7 +18,7 @@ export class SaveStateController {
     this.root.className = 'save-state-panel';
     this.root.hidden = true;
     this.root.dataset.arcadeOverlay = 'true';
-    this.root.innerHTML = `<header><div><small>BIOSSYSTEM WASM MEMORY BANK</small><h2>NEON EPOCH SAVE STATES</h2></div><button type="button" data-close aria-label="Close save states">X</button></header><p>Launch Neon Epoch to capture or restore a manual slot. Autosave refreshes during play.</p><div class="save-slot-grid">${SLOTS.map(slot => `<article data-save-slot="${slot.id}"><div class="save-preview"><img alt="${slot.label} generated preview" hidden><span>EMPTY SLOT</span></div><strong>${slot.label}</strong><small data-meta>NO STATE</small><div>${slot.manual ? '<button type="button" data-action="save">SAVE</button>' : ''}<button type="button" data-action="load">LOAD</button><button type="button" data-action="delete">DELETE</button></div></article>`).join('')}</div><output data-status>READY</output>`;
+    this.root.innerHTML = `<header><div><small>BIOSSYSTEM WASM MEMORY BANK</small><h2>NEON EPOCH SAVE STATES</h2></div><button type="button" data-close aria-label="Close save states">X</button></header><p>Launch Neon Epoch to capture or restore a manual slot. Autosave refreshes during play. Press K to toggle.</p><div class="save-slot-grid">${SLOTS.map(slot => `<article data-save-slot="${slot.id}"><div class="save-preview"><img alt="${slot.label} generated preview" hidden><span>EMPTY SLOT</span></div><strong>${slot.label}</strong><small data-meta>NO STATE</small><div>${slot.manual ? '<button type="button" data-action="save">SAVE</button>' : ''}<button type="button" data-action="load">LOAD</button><button type="button" data-action="delete">DELETE</button></div></article>`).join('')}</div><output data-status>READY</output>`;
     document.body.appendChild(this.root);
     this.bind();
   }
@@ -37,8 +38,7 @@ export class SaveStateController {
     });
     epochSaveBridge.addEventListener('change', () => { if (!this.root.hidden) void this.refresh(); });
     window.addEventListener('keydown', event => {
-      const typing = (event.target as HTMLElement | null)?.matches('input, textarea, select');
-      if (event.code === 'KeyV' && !event.ctrlKey && !event.metaKey && !typing) this.toggle();
+      if (isPanelShortcut(event, 'KeyK')) this.toggle();
       if (event.code === 'Escape' && !this.root.hidden) this.toggle(false);
     });
   }

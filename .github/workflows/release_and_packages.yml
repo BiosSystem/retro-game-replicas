@@ -94,6 +94,9 @@ jobs:
           grep --ignore-case '^Cross-Origin-Opener-Policy: same-origin' /tmp/arcade-headers.txt
           grep --ignore-case '^Cross-Origin-Embedder-Policy: require-corp' /tmp/arcade-headers.txt
           grep --ignore-case '^X-Content-Type-Options: nosniff' /tmp/arcade-headers.txt
+          script="$(grep --only-matching --max-count=1 '/assets/[^"]*\.js' /tmp/arcade-shell.html | head -n 1)"
+          curl --fail --silent --show-error --dump-header /tmp/arcade-script-headers.txt --output /dev/null "http://127.0.0.1:8080$script"
+          grep --ignore-case '^Cross-Origin-Embedder-Policy: require-corp' /tmp/arcade-script-headers.txt
 
       - name: Stop Validation Container
         if: always()

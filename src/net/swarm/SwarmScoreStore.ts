@@ -2,7 +2,7 @@ import { MAX_STORED_SCORE_CLAIMS, type ScoreClaim } from './ScoreGossip';
 
 export const MAX_PERSISTED_SCORE_CLAIMS = MAX_STORED_SCORE_CLAIMS;
 
-const DATABASE_NAME = 'retro_swarm_scores_v1';
+export const SCORE_DATABASE_NAME = 'retro_swarm_scores_v1';
 const DATABASE_VERSION = 2;
 const STORE_NAME = 'scores';
 const CLOCK_INDEX = 'clock';
@@ -75,7 +75,7 @@ export class SwarmScoreStore {
 
   private open() {
     return this.database ??= new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open(DATABASE_NAME, DATABASE_VERSION);
+      const request = indexedDB.open(SCORE_DATABASE_NAME, DATABASE_VERSION);
       request.onupgradeneeded = () => {
         const database = request.result;
         const store = database.objectStoreNames.contains(STORE_NAME)

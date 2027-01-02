@@ -41,7 +41,7 @@ Use one Web Audio graph for generated effects and tracker music. Schedule sequen
 
 ## Persistence and networking
 
-Store top-ten score boards per game and difficulty locally. Store bounded Wasm save states in IndexedDB after asynchronous integrity validation. Exchange multiplayer and verified score data only across manually established peer sessions. Provide no automatic global peer discovery or central leaderboard until server contracts exist.
+Store top-ten score boards per game and difficulty locally. Store bounded Wasm save states in IndexedDB after asynchronous integrity validation. Exchange multiplayer and signed score data only across manually established peer sessions. Provide no automatic global peer discovery or central leaderboard until server contracts exist.
 
 ## Tauri boundary
 

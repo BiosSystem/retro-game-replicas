@@ -40,12 +40,7 @@ export class AudioEngine {
         this.ctx = new AudioContextClass();
         this.masterGain = this.ctx.createGain();
         
-        const savedVolume = localStorage.getItem('retro_master_volume');
-        if (savedVolume !== null) {
-            this.masterGain.gain.value = parseFloat(savedVolume);
-        } else {
-            this.masterGain.gain.value = 0.5;
-        }
+        this.applyVolume();
 
         this.masterGain.connect(this.ctx.destination);
         this.musicGain = this.ctx.createGain();
@@ -67,8 +62,21 @@ export class AudioEngine {
 
     public static setVolume(val: number) {
         const volume = Math.max(0, Math.min(1, val));
-        if (this.masterGain) this.masterGain.gain.value = volume;
         localStorage.setItem('retro_master_volume', volume.toString());
+        this.applyVolume();
+    }
+
+    public static setMuted(muted: boolean) {
+        localStorage.setItem('retro_sound_muted', String(muted));
+        // Older versions stored 0 as the volume when muting, so a stored 0 cannot be restored.
+        if (!muted && !(parseFloat(localStorage.getItem('retro_master_volume') ?? '') > 0)) localStorage.setItem('retro_master_volume', '0.5');
+        this.applyVolume();
+    }
+
+    private static applyVolume() {
+        if (!this.masterGain) return;
+        const muted = localStorage.getItem('retro_sound_muted') === 'true';
+        this.masterGain.gain.value = muted ? 0 : parseFloat(localStorage.getItem('retro_master_volume') ?? '0.5');
     }
 
     public static setMusicVolume(val: number) {

@@ -1,9 +1,23 @@
 ## [Unreleased]
 
 ### Fixed
+- Move the Pause, Settings, initials and controller setup menus with the arrow keys again. They listened for key names Phaser never sends, so a keyboard player could only pick the first item and every high score was saved as AAA.
+- Keep the lobby still while Settings, Achievements or Profile is open over it. The same key or button press also moved the lobby and could start a game. Attract mode waits until the menu is closed.
+- Load stored achievements at startup. They showed as locked after every reload, and the next game overwrote them. Achievements already overwritten cannot be restored.
+- Restore the chosen volume when sound is switched off and on. Muting used to store a volume of 0. SOUND: OFF now stays silent until it is switched on, even when the volume is changed. A volume of 0 left by an older version becomes 50% when sound is switched on.
+- Save the score under the profile name when a player quits from Game Over. Scores that are not a record and are followed by a restart also use the profile name instead of AAA.
+- Record the whole game in the latest replay. The Game Over screen replaced it, and a pause cut off everything before it. The signed score proof holds the game as well. Watching a replay closes the lobby behind it, and `R` starts one only from the lobby.
+- Keep the score of a watched replay out of the viewer's own score board.
+- Stop a replay when the player leaves or restarts it. It kept steering player 1 in the next game, and that game was not recorded.
+- Keep Tracker Studio note keys, and the keys other scenes use, away from the global panels. Save states move from `V` to `K`, because `V` also opens the visual mod studio. The on-screen button is unchanged.
+- Delete connected scores and Neon Epoch save states together with the rest in WIPE SAVE DATA. The question names save states, and a message appears when another tab keeps some data in use.
+- Let web workers start in the supplied container, so Neon Genesis evolves there. Static files lacked the `Cross-Origin-Embedder-Policy` header. Each new version now downloads its offline files fresh, so returning visitors get the corrected header too. Rebuild the image to apply it.
+- Compile the volumetric, horizon lensing, ray tracing and path tracing shaders on real WebGPU adapters.
 - Deliver each key press to the scenes once when a frame runs slow. Phaser 4 replayed the queued key events with every new one until the end of the frame, so a single Space could start and then stop Tracker Studio playback and a note key could be entered several times. This was the intermittent `tracker-studio.spec.ts` failure on CI. (#52)
 
 ### Changed
+- Label connected scores and replay proofs as SIGNED instead of VERIFIED. A signature shows which key sent a score, not that the score was played.
+- Remove fixed test counts and sizes from the README, state which WebGPU shaders only diagnostics use, and add `docs/FEATURE_CHECKS.md`.
 - Update Playwright to 1.66.0, the Tauri CLI to 2.13.1, the Tauri API to 2.13.0, Vite to 8.4.2 and terser to 5.51.4. (#75, #81, #85)
 - Update the desktop app's crates: tauri 2.12.7, tauri-build 2.7.6, tauri-plugin-log 2.10.2, log 0.4.35, cookie 0.18.3, serde 1.0.230 and serde_json 1.0.157. (#74, #76, #80, #83)
 - Build the web image on Node 24.23.0. (#71, #78, #82)

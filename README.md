@@ -102,7 +102,7 @@ npm run tauri build
 | Rendering | 640x480 pixel-art canvas, integer 4:3 or 16:9 framing, CRT presets, generated Nine Slice UI, procedural avatars, backgrounds, particles, and effects |
 | Audio | Four-channel FM tracker studio, cached pulse waves, bounded source scheduling, capped generated effects, spatial cabinet audio, and optional AudioWorklet and Wasm DSP paths |
 | Persistence | Local score ledgers, preferences, tracker projects and cabinet BGM slots, deterministic replays, IndexedDB Neon Epoch save states, generated save previews |
-| Connectivity | Manual direct WebRTC peers, copyable lobby invites, fixed snapshot rollback core, local-first verified score gossip, presence mesh, optional spatial voice |
+| Connectivity | Manual direct WebRTC peers, copyable lobby invites, fixed snapshot rollback core, local-first signed score gossip, presence mesh, optional spatial voice |
 | Extensibility | Sandboxed `.neongame` bytecode cartridges, validated declarative stage mods, visual graph compiler, signed packages, and procedural sound patches |
 | Delivery | Offline PWA, hardened Nginx container, loopback-only Compose template, optional Tauri desktop shell |
 
@@ -134,6 +134,8 @@ Open **SOUND WORKSHOP / TRACKER STUDIO** from the cabinet selector to edit CH1 l
 | `F1`, `F2`, `F3` | Select low-pass, high-pass, or band-pass filter |
 | `O`, `L`, `Ctrl+W` | Export `.neonseq`, load `.neonseq`, render WAV |
 
+The studio keeps these keys for itself. Outside it, `N` opens netplay, `L` the leaderboard, `O` the mod manager, `V` the visual mod studio, and `K` the save states. `R` in the lobby plays the last recorded game.
+
 ## Homebrew Arcade SDK and Bytecode VM
 
 Open **HOMEBREW STUDIO / CARTRIDGE PLAYER** to launch the bundled *Neon Invader* reference cartridge or load a validated `.neongame` file. The player runs deterministic 32-bit bytecode at 60 FPS with a 100,000-instruction frame quota and a maximum 1 MiB module heap. Cartridges have no DOM or scene access. They can only issue sanitized vector draw and synth-note commands, read an input bitmask, and read the clock through the explicit host bridge. Invalid or quota-violating files stay contained in a cabinet error dialog.
@@ -148,7 +150,7 @@ Open Player Profile with P or the west controller button. Keep one deterministic
 
 Open Cabinet Control, then Controller Setup, to view live controller inputs and adjust a per-controller scaled-radial or radial deadzone, trigger threshold, and Fire binding. Profiles use a vendor and product fingerprint when available, prevent duplicate bindings, and stay local to the browser. WebHID support is optional and activates only after selecting Connect WebHID from the controller overlay. Disconnecting the primary controller during an active game opens Pause automatically.
 
-Generate gameplay graphics, sprites, particles, previews, levels, worlds, music, and sound effects from code. The audio engine bounds concurrent generated effects to 24 voices, bounds tracker source scheduling to 48 active sources, and reports shared-worklet buffer underruns into runtime telemetry. Several advanced systems, including WebGPU compute, WebXR, WebCodecs, SharedArrayBuffer, AudioWorklet, and Wasm SIMD, activate only after capability checks. Deterministic CPU and browser-safe fallbacks remain the baseline path.
+Generate gameplay graphics, sprites, particles, previews, levels, worlds, music, and sound effects from code. The audio engine bounds concurrent generated effects to 24 voices, bounds tracker source scheduling to 48 active sources, and reports shared-worklet buffer underruns into runtime telemetry. Several advanced systems, including WebGPU compute, WebXR, WebCodecs, SharedArrayBuffer, AudioWorklet, and Wasm SIMD, activate only after capability checks. Deterministic CPU and browser-safe fallbacks remain the baseline path. The WebGPU shaders for volumetric light, horizon lensing, ray tracing, and path tracing are experiments that only the diagnostics compile. The games draw these effects on their baseline path.
 
 Neon Breaker keeps classic paddle and ball collision inside the fixed 60 Hz Arcade Physics world, then routes impact sparks through the pooled CPU and Overdrive GPU particle paths. Cyber-Racer advances its speed, lane, score, boost, and ghost race in fixed 60 Hz ticks while rendering a generated pseudo-3D road, horizon palette, city skyline, and bounded engine-exhaust light pulses. Both preserve stable scene keys, unified controller mappings, local profile-backed high scores, and Classic mode fallbacks.
 
@@ -158,7 +160,7 @@ The production build keeps the Tracker Studio, visualizer, and cartridge player 
 
 ## Verification status
 
-The current v2.6 branch passes TypeScript analysis, 362 Vitest checks across 131 files, three bundle-gate fixtures, and all 72 local Chromium regressions. The production output is 1,891,281 bytes, leaving 58,719 bytes below the 1,950,000-byte ceiling. Linux Firefox remains authoritative for cross-browser validation because this workstation's local Firefox installation has a Windows side-by-side `mozglue` failure; WebKit smoke tests and locked Cargo tests previously pass. Follow the live [GitHub Actions workflow](https://github.com/BiosSystem/retro-game-replicas/actions/workflows/release_and_packages.yml) for the protected-branch result.
+Every pull request runs TypeScript analysis, the Vitest suite, the bundle-gate fixtures, the 1,950,000-byte bundle ceiling, the Chromium regressions, the Firefox and WebKit smoke tests, the container header check, and a locked Cargo check. Follow the live [GitHub Actions workflow](https://github.com/BiosSystem/retro-game-replicas/actions/workflows/release_and_packages.yml) for the current result. [Feature checks](docs/FEATURE_CHECKS.md) lists which tests cover each feature and what is not tested.
 
 ## Fun Zone container hosting
 
@@ -181,6 +183,7 @@ The tracked Compose template binds only to loopback, uses an unprivileged read-o
 - [Contributing](CONTRIBUTING.md)
 - [Engine contracts and measured subsystem notes](docs/ENGINE_OVERHAUL.md)
 - [Attribution and license register](docs/ATTRIBUTIONS.md)
+- [Feature checks](docs/FEATURE_CHECKS.md)
 - [Security policy](SECURITY.md)
 
 ## More from Bios System

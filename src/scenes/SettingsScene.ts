@@ -5,6 +5,7 @@ import { CRT_PRESETS, nextCrtOverscan, nextCrtPreset, nextCrtQuality, nextCrtSca
 import { parseDisplayAspect } from '../engine/graphics/DisplayScaler';
 import { FullscreenController } from '../engine/FullscreenController';
 import { InputManager } from '../engine/InputManager';
+import { SaveManager } from '../engine/SaveManager';
 import { readGamepadMenuInput, type GamepadMenuState } from '../engine/input/GamepadMenuInput';
 import { createNeonPanel } from '../ui/arcade/NeonUi';
 import { nextVisualMode, readVisualMode, writeVisualMode } from '../graphics/VisualMode';
@@ -60,8 +61,8 @@ export default class SettingsScene extends Phaser.Scene {
         this.updateMenu();
 
         this.time.delayedCall(100, () => {
-            this.input.keyboard?.on('keydown-ArrowUp', () => this.moveSelection(-1));
-            this.input.keyboard?.on('keydown-ArrowDown', () => this.moveSelection(1));
+            this.input.keyboard?.on('keydown-UP', () => this.moveSelection(-1));
+            this.input.keyboard?.on('keydown-DOWN', () => this.moveSelection(1));
             this.input.keyboard?.on('keydown-ENTER', () => this.selectOption());
             this.input.keyboard?.on('keydown-SPACE', () => this.selectOption());
             this.input.keyboard?.on('keydown-ESC', () => this.closeSettings());
@@ -192,8 +193,7 @@ export default class SettingsScene extends Phaser.Scene {
             this.updateMenu();
         } else if (opt === 'SOUND') {
             const muted = localStorage.getItem('retro_sound_muted') === 'true';
-            localStorage.setItem('retro_sound_muted', muted ? 'false' : 'true');
-            AudioEngine.setVolume(muted ? parseFloat(localStorage.getItem('retro_master_volume') || '0.5') : 0);
+            AudioEngine.setMuted(!muted);
             this.updateMenu();
         } else if (opt === 'VOLUME +10%') {
             const vol = Math.min(1.0, parseFloat(localStorage.getItem('retro_master_volume') || '0.5') + 0.1);
@@ -208,9 +208,11 @@ export default class SettingsScene extends Phaser.Scene {
             const vol = Math.max(0, parseFloat(localStorage.getItem('retro_music_volume') || '0.55') - 0.1);
             AudioEngine.setMusicVolume(vol);
         } else if (opt === 'WIPE SAVE DATA') {
-            if (confirm('Are you sure you want to delete all leaderboards and settings?')) {
-                localStorage.clear();
-                window.location.reload();
+            if (confirm('Are you sure you want to delete all leaderboards, save states and settings?')) {
+                void SaveManager.wipe().then(complete => {
+                    if (!complete) alert('Some save data could not be deleted. Close other arcade tabs and try again.');
+                    window.location.reload();
+                });
             }
         }
     }

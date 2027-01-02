@@ -10,8 +10,7 @@ import { DisplayScaler, parseDisplayAspect } from './graphics/DisplayScaler';
 import type { QualityTier } from '../graphics/PooledParticleSystem';
 import { PerformanceBaselineMonitor } from './PerformanceBaseline';
 import { readVisualMode } from '../graphics/VisualMode';
-
-const OVERLAY_SCENES = new Set(['PauseScene', 'SettingsScene', 'NameEntryScene', 'AchievementsScene', 'GameOverScene', 'ProfileScene']);
+import { OVERLAY_SCENES } from '../sceneRegistry';
 
 export class ArcadeRuntime {
   private readonly game: Phaser.Game;

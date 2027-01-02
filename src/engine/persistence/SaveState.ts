@@ -1,4 +1,5 @@
 export const SAVE_STATE_VERSION = 1;
+export const SAVE_STATE_DATABASE_NAME = 'bios_arcade_save_states_v1';
 export const MAX_WASM_SAVE_BYTES = 16 * 1024 * 1024;
 export const MAX_SAVE_THUMBNAIL_CHARS = 128 * 1024;
 
@@ -54,7 +55,7 @@ export class IndexedDbSaveStateBackend implements SaveStateBackend {
   private readonly factory: IDBFactory;
   private readonly databaseName: string;
 
-  constructor(factory: IDBFactory, databaseName = 'bios_arcade_save_states_v1') {
+  constructor(factory: IDBFactory, databaseName = SAVE_STATE_DATABASE_NAME) {
     this.factory = factory;
     this.databaseName = databaseName;
   }
@@ -82,7 +83,14 @@ export class IndexedDbSaveStateBackend implements SaveStateBackend {
         const database = request.result;
         if (!database.objectStoreNames.contains('states')) database.createObjectStore('states', { keyPath: 'slot' });
       };
-      request.onsuccess = () => resolve(request.result);
+      request.onsuccess = () => {
+        const database = request.result;
+        database.onversionchange = () => {
+          database.close();
+          this.database = undefined;
+        };
+        resolve(database);
+      };
       request.onerror = () => reject(request.error ?? new Error('IndexedDB open failed'));
       request.onblocked = () => reject(new Error('IndexedDB upgrade blocked'));
     });

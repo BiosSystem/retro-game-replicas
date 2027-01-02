@@ -2,6 +2,8 @@ import type Phaser from 'phaser';
 
 type SceneClass = new () => Phaser.Scene;
 
+export const OVERLAY_SCENES = new Set(['PauseScene', 'SettingsScene', 'ControllerConfigScene', 'NameEntryScene', 'AchievementsScene', 'GameOverScene', 'ProfileScene']);
+
 const loaders: Record<string, () => Promise<{ default: SceneClass }>> = {
   SnakeScene: () => import('./scenes/SnakeScene'), PongScene: () => import('./scenes/PongScene'),
   AsteroidsScene: () => import('./games/asteroids/NeonAsteroidsScene'), BreakoutScene: () => import('./games/breakout/NeonBreakoutScene'),
