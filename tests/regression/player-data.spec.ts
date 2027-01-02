@@ -30,7 +30,7 @@ test('records the whole game across a pause and replays it from the lobby', asyn
   const before = await countFrames(page, 600);
   await page.keyboard.press('Escape');
   await expectActive(page, 'PauseScene');
-  await page.waitForTimeout(300);
+  await expectListening(page, 'PauseScene');
   await page.keyboard.press('Escape');
   await expectActive(page, 'SnakeScene');
   await gameOver(page, 5);
@@ -53,7 +53,7 @@ test('starts a new recording when a paused game is restarted', async ({ page }) 
   await page.waitForTimeout(700);
   await page.keyboard.press('Escape');
   await expectActive(page, 'PauseScene');
-  await page.waitForTimeout(300);
+  await expectListening(page, 'PauseScene');
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   await expectActive(page, 'SnakeScene');
@@ -122,7 +122,7 @@ test('restarts a watched replay from Pause as a game of the player', async ({ pa
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
   await expectActive(page, 'PauseScene');
-  await page.waitForTimeout(300);
+  await expectListening(page, 'PauseScene');
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   await expectActive(page, 'RaycasterScene');
@@ -199,7 +199,7 @@ async function nextFloor(page: Page) {
 async function finishCaster(page: Page, score: number) {
   await page.evaluate(value => { const caster = (window as unknown as TestWindow).game.scene.getScene('RaycasterScene') as Caster; caster.score = value; caster.finish(); }, score);
   await expectActive(page, 'GameOverScene');
-  await page.waitForTimeout(250);
+  await expectListening(page, 'GameOverScene');
 }
 // The panel's clock only moves while a replay is steering the game.
 async function replaying(page: Page) {
@@ -222,8 +222,15 @@ async function gameOver(page: Page, score: number) {
     snake.scene.launch('GameOverScene', { scene: 'SnakeScene', title: 'TEST', score: value, difficulty: 'NORMAL', submitScore: true });
   }, score);
   await expectActive(page, 'GameOverScene');
-  await page.waitForTimeout(250);
+  await expectListening(page, 'GameOverScene');
 }
 function latestReplay(page: Page) { return page.evaluate(() => (JSON.parse(localStorage.getItem('retro_replay_latest_v1') ?? 'null') as { ledger: { scene: string; durationTicks: number } } | null)?.ledger ?? { scene: '', durationTicks: 0 }); }
 function isActive(page: Page, key: string) { return page.evaluate(name => (window as unknown as TestWindow).game.scene.isActive(name), key); }
 function expectActive(page: Page, key: string) { return expect.poll(() => isActive(page, key)).toBe(true); }
+// Menus ignore keys for a moment after they open, on the game's clock, which runs late on a slow machine.
+function expectListening(page: Page, key: string) {
+  return expect.poll(() => page.evaluate(name => {
+    const { input } = (window as unknown as TestWindow).game.scene.getScene(name) as { input: { keyboard: { listenerCount(event: string): number } } };
+    return input.keyboard.listenerCount('keydown-SPACE');
+  }, key)).toBeGreaterThan(0);
+}

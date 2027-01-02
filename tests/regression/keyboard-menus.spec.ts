@@ -14,7 +14,7 @@ test('moves the pause, settings and controller menus with the arrow keys', async
   await startSnake(page);
   await page.keyboard.press('Escape');
   await expectActive(page, 'PauseScene');
-  await page.waitForTimeout(300);
+  await expectListening(page, 'PauseScene');
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('ArrowDown');
   await expect.poll(() => read(page, 'PauseScene', 'selectedIndex')).toBe(2);
@@ -23,7 +23,7 @@ test('moves the pause, settings and controller menus with the arrow keys', async
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   await expectActive(page, 'SettingsScene');
-  await page.waitForTimeout(200);
+  await expectListening(page, 'SettingsScene');
   for (let step = 0; step < 4; step++) await page.keyboard.press('ArrowDown');
   await expect.poll(() => read(page, 'SettingsScene', 'selectedIndex')).toBe(4);
   await page.keyboard.press('Enter');
@@ -35,7 +35,7 @@ test('moves the pause, settings and controller menus with the arrow keys', async
 test('leaves the lobby alone while settings are open over it', async ({ page }) => {
   await page.keyboard.press('s');
   await expectActive(page, 'SettingsScene');
-  await page.waitForTimeout(200);
+  await expectListening(page, 'SettingsScene');
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
@@ -52,7 +52,7 @@ test('leaves the lobby alone while settings are open over it', async ({ page }) 
 test('keeps attract mode off while settings are open over the lobby', async ({ page }) => {
   await page.keyboard.press('s');
   await expectActive(page, 'SettingsScene');
-  await page.waitForTimeout(200);
+  await expectListening(page, 'SettingsScene');
   await page.evaluate(() => {
     const lobby = (window as unknown as TestWindow).game.scene.getScene('LobbyScene') as unknown as { attract: { registerInput(now: number): void }; nextAttractCycle: number };
     lobby.attract.registerInput(-60_000);
@@ -70,7 +70,7 @@ test('enters initials for a high score with the arrow keys', async ({ page }) =>
     snake.scene.launch('NameEntryScene', { scene: 'SnakeScene', difficulty: 'NORMAL', score: 900 });
   });
   await expectActive(page, 'NameEntryScene');
-  await page.waitForTimeout(300);
+  await expectListening(page, 'NameEntryScene');
   await page.keyboard.press('ArrowUp');
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
@@ -85,3 +85,10 @@ async function startSnake(page: Page) {
 }
 function expectActive(page: Page, key: string) { return expect.poll(() => page.evaluate(name => (window as unknown as TestWindow).game.scene.isActive(name), key)).toBe(true); }
 function read(page: Page, key: string, field: keyof TestScene) { return page.evaluate(([name, property]) => ((window as unknown as TestWindow).game.scene.getScene(name) as Record<string, unknown>)[property], [key, field] as const); }
+// Menus ignore keys for a moment after they open, on the game's clock, which runs late on a slow machine.
+function expectListening(page: Page, key: string) {
+  return expect.poll(() => page.evaluate(name => {
+    const { input } = (window as unknown as TestWindow).game.scene.getScene(name) as { input: { keyboard: { listenerCount(event: string): number } } };
+    return input.keyboard.listenerCount('keydown-SPACE');
+  }, key)).toBeGreaterThan(0);
+}
