@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T11:00:52Z",
+  "generated_at": "2027-01-02T08:36:36Z",
   "products": [
     {
       "id": "neon-arcade",
@@ -8,6 +8,50 @@
       "changelog": "https://github.com/BiosSystem/retro-game-replicas/releases",
       "cli": null,
       "releases": [
+        {
+          "tag": "v2.5.1",
+          "name": "BiosSystem Neon Arcade v2.5.1",
+          "date": "2027-01-02",
+          "url": "https://github.com/BiosSystem/retro-game-replicas/releases/tag/v2.5.1",
+          "prerelease": false,
+          "assets": [
+            {
+              "name": "BiosSystem.Neon.Arcade-2.5.1-1.x86_64.rpm",
+              "size": 3521275,
+              "url": "https://github.com/BiosSystem/retro-game-replicas/releases/download/v2.5.1/BiosSystem.Neon.Arcade-2.5.1-1.x86_64.rpm"
+            },
+            {
+              "name": "BiosSystem.Neon.Arcade_2.5.1_aarch64.dmg",
+              "size": 3823876,
+              "url": "https://github.com/BiosSystem/retro-game-replicas/releases/download/v2.5.1/BiosSystem.Neon.Arcade_2.5.1_aarch64.dmg"
+            },
+            {
+              "name": "BiosSystem.Neon.Arcade_2.5.1_amd64.AppImage",
+              "size": 81857016,
+              "url": "https://github.com/BiosSystem/retro-game-replicas/releases/download/v2.5.1/BiosSystem.Neon.Arcade_2.5.1_amd64.AppImage"
+            },
+            {
+              "name": "BiosSystem.Neon.Arcade_2.5.1_amd64.deb",
+              "size": 3513920,
+              "url": "https://github.com/BiosSystem/retro-game-replicas/releases/download/v2.5.1/BiosSystem.Neon.Arcade_2.5.1_amd64.deb"
+            },
+            {
+              "name": "BiosSystem.Neon.Arcade_2.5.1_x64-setup.exe",
+              "size": 2445621,
+              "url": "https://github.com/BiosSystem/retro-game-replicas/releases/download/v2.5.1/BiosSystem.Neon.Arcade_2.5.1_x64-setup.exe"
+            },
+            {
+              "name": "BiosSystem.Neon.Arcade_2.5.1_x64_en-US.msi",
+              "size": 3432448,
+              "url": "https://github.com/BiosSystem/retro-game-replicas/releases/download/v2.5.1/BiosSystem.Neon.Arcade_2.5.1_x64_en-US.msi"
+            },
+            {
+              "name": "BiosSystem.Neon.Arcade_aarch64.app.tar.gz",
+              "size": 3547194,
+              "url": "https://github.com/BiosSystem/retro-game-replicas/releases/download/v2.5.1/BiosSystem.Neon.Arcade_aarch64.app.tar.gz"
+            }
+          ]
+        },
         {
           "tag": "v2.4.0",
           "name": "BiosSystem Neon Arcade v2.4.0",
